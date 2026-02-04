@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitación Especial</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Icono de créditos interactivo */
+        #credits-wrapper {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        .info-circle {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            transition: background 0.3s;
+        }
+
+        #credits-text {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ccc;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-right: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            white-space: nowrap;
+        }
+
+        /* Interfaz principal */
+        .container {
+            text-align: center;
+            background: #111;
+            padding: 50px 30px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            width: 85%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        p.slogan {
+            color: #888;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        #btn-entrar {
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #btn-entrar:active { transform: scale(0.95); }
+
+        #loading-area {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .loading-text {
+            color: #ffffff;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            background-color: #222;
+            height: 4px;
+            border-radius: 10px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background-color: #ffffff;
+            transition: width 0.05s linear;
+        }
+
+        /* Pantalla Final */
+        #final-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #ffffff;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #final-screen img {
+            max-width: 95%;
+            max-height: 70vh;
+            border-radius: 10px;
+        }
+
+        .msg-final {
+            color: #000;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 25px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="credits-wrapper" onclick="toggleCredits()">
+        <div id="credits-text">Creado por: Muteismyname</div>
+        <div class="info-circle">?</div>
+    </div>
+
+    <div class="container" id="main-ui">
+        <h1>La Verganza</h1>
+        <p class="slogan">Pasa y sorpréndete</p>
+        
+        <button id="btn-entrar" onclick="iniciarDestino()">Entrar</button>
+
+        <div id="loading-area">
+            <p class="loading-text">Bienvenido accediendo a su destino... <span id="percent">0%</span></p>
+            <div class="progress-bg">
+                <div class="progress-fill" id="bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <img src="https://i.postimg.cc/ZR6Rc6gY/Foto-De-Dedo.jpg" alt="Sorpresa">
+        <div class="msg-final">Coge esta porculero</div>
+    </div>
+
+    <script>
+        let creditsTimeout;
+
+        function toggleCredits() {
+            const text = document.getElementById('credits-text');
+            
+            // Limpiar el timeout anterior si se presiona rápido varias veces
+            clearTimeout(creditsTimeout);
+            
+            // Mostrar texto
+            text.style.opacity = '1';
+
+            // Programar desaparición en 3 segundos
+            creditsTimeout = setTimeout(() => {
+                text.style.opacity = '0';
+            }, 3000);
+        }
+
+        function iniciarDestino() {
+            document.getElementById('btn-entrar').style.display = 'none';
+            document.getElementById('credits-wrapper').style.display = 'none'; // Ocultar créditos al cargar
+            document.getElementById('loading-area').style.display = 'block';
+
+            let bar = document.getElementById('bar');
+            let percentText = document.getElementById('percent');
+            let width = 0;
+
+            let interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.getElementById('main-ui').style.display = 'none';
+                        document.getElementById('final-screen').style.display = 'flex';
+                    }, 200);
+                } else {
+                    width++;
+                    bar.style.width = width + '%';
+                    percentText.innerText = width + '%';
+                }
+            }, 50); 
+        }
+    </script>
+
+</body>
+</html>
